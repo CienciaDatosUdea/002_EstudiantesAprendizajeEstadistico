@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --c1: #4C78A8; --c2: #E5A04B; --c3: #2F7F79;
+    --bg: #FAFAF8; --text: #2B2F36; --grid: #E6E8EB;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --c1: #7FA3CC; --c2: #EDB872; --c3: #5DB3AC;
+      --bg: #1B1E23; --text: #E4E6EA; --grid: #343941;
+    }
+  }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+  #map { width: 100%; height: 560px; background: var(--bg); }
+  .view-bar {
+    position: absolute; top: 10px; left: 54px; z-index: 1000;
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .view-btn {
+    background: var(--bg); border: 1px solid var(--grid); border-radius: 5px;
+    padding: 5px 10px; font-size: 12px; font-weight: 600; color: var(--text);
+    cursor: pointer; box-shadow: 0 1px 4px rgba(43,47,54,0.22);
+  }
+  .view-btn:hover { border-color: var(--c1); }
+  .legend {
+    background: var(--bg); padding: 9px 12px; border-radius: 6px;
+    border: 1px solid var(--grid);
+    box-shadow: 0 1px 5px rgba(43,47,54,0.25); font-size: 12px; line-height: 1.65; color: var(--text);
+  }
+  .legend-dot {
+    display: inline-block; width: 11px; height: 11px; border-radius: 50%;
+    margin-right: 6px; border: 1.2px solid var(--text); vertical-align: middle;
+  }
+  .legend-sq {
+    display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+    margin-right: 6px; border: 1.2px solid var(--text); vertical-align: middle;
+  }
+  .legend-dia {
+    display: inline-block; width: 10px; height: 10px; transform: rotate(45deg);
+    margin-right: 7px; margin-left: 1px; border: 1.2px solid var(--text); vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="view-bar">
+  <button class="view-btn" onclick="map.flyTo([2.68604, -77.73211], 10)">Pacífico (Regional)</button>
+  <button class="view-btn" onclick="map.flyTo([4.6, -74.2], 5)">Vista Colombia</button>
+</div>
+<div id="map"></div>
+<script>
+  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  });
+  const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap &copy; CARTO'
+  });
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri'
+  });
+
+  const map = L.map('map', {
+    center: [2.68604, -77.73211],
+    zoom: 10,
+    layers: [osm],
+    scrollWheelZoom: true
+  });
+
+  L.control.layers({
+    'OpenStreetMap': osm,
+    'Carto Claro': carto,
+    'Satélite (Esri)': sat
+  }).addTo(map);
+  L.control.scale({ imperial: false }).addTo(map);
+
+  const puntos = [{"lat": 2.600023, "lon": -77.875698, "localidad": "Chamon", "sitio": "Chamon", "municipio": "Guapi", "depto": "Cauca", "total": 4474, "albimanus": 7, "neivai": 4464, "apicimacula": 3, "pct_alb": 0.2, "pct_nei": 99.8, "eventos": 23, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.597532, "lon": -77.87693, "localidad": "Chamon", "sitio": "Chamoncito", "municipio": "Guapi", "depto": "Cauca", "total": 4456, "albimanus": 5, "neivai": 4442, "apicimacula": 9, "pct_alb": 0.1, "pct_nei": 99.7, "eventos": 23, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.63368, "lon": -77.7628, "localidad": "El Carmelo", "sitio": "Carmelo", "municipio": "Guapi", "depto": "Cauca", "total": 12589, "albimanus": 712, "neivai": 11860, "apicimacula": 17, "pct_alb": 5.7, "pct_nei": 94.2, "eventos": 23, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.597238, "lon": -77.791958, "localidad": "Joanico", "sitio": "Joanico1", "municipio": "Guapi", "depto": "Cauca", "total": 3132, "albimanus": 5, "neivai": 3126, "apicimacula": 1, "pct_alb": 0.2, "pct_nei": 99.8, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.584563, "lon": -77.781658, "localidad": "Joanico", "sitio": "Joanico2", "municipio": "Guapi", "depto": "Cauca", "total": 1901, "albimanus": 9, "neivai": 1892, "apicimacula": 0, "pct_alb": 0.5, "pct_nei": 99.5, "eventos": 23, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.61512, "lon": -77.80153, "localidad": "Limones", "sitio": "Limones1", "municipio": "Guapi", "depto": "Cauca", "total": 8428, "albimanus": 425, "neivai": 8002, "apicimacula": 1, "pct_alb": 5.0, "pct_nei": 94.9, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.614108, "lon": -77.802114, "localidad": "Limones", "sitio": "Limones2", "municipio": "Guapi", "depto": "Cauca", "total": 2795, "albimanus": 58, "neivai": 2734, "apicimacula": 3, "pct_alb": 2.1, "pct_nei": 97.8, "eventos": 23, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.608661, "lon": -77.802086, "localidad": "Limones", "sitio": "Limones3", "municipio": "Guapi", "depto": "Cauca", "total": 4039, "albimanus": 32, "neivai": 4006, "apicimacula": 1, "pct_alb": 0.8, "pct_nei": 99.2, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.56444, "lon": -77.873733, "localidad": "Penitente", "sitio": "Penitente1", "municipio": "Guapi", "depto": "Cauca", "total": 1311, "albimanus": 3, "neivai": 1292, "apicimacula": 16, "pct_alb": 0.2, "pct_nei": 98.6, "eventos": 21, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.565049, "lon": -77.870214, "localidad": "Penitente", "sitio": "Penitente2", "municipio": "Guapi", "depto": "Cauca", "total": 782, "albimanus": 3, "neivai": 739, "apicimacula": 40, "pct_alb": 0.4, "pct_nei": 94.5, "eventos": 20, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.610693, "lon": -77.813952, "localidad": "Quiroga", "sitio": "Quiroga1", "municipio": "Guapi", "depto": "Cauca", "total": 3346, "albimanus": 10, "neivai": 3217, "apicimacula": 119, "pct_alb": 0.3, "pct_nei": 96.1, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.612266, "lon": -77.827116, "localidad": "Quiroga", "sitio": "Quiroga2", "municipio": "Guapi", "depto": "Cauca", "total": 5006, "albimanus": 52, "neivai": 4941, "apicimacula": 13, "pct_alb": 1.0, "pct_nei": 98.7, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.613739, "lon": -77.815819, "localidad": "Quiroga", "sitio": "Quiroga3", "municipio": "Guapi", "depto": "Cauca", "total": 11329, "albimanus": 81, "neivai": 11177, "apicimacula": 71, "pct_alb": 0.7, "pct_nei": 98.7, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.58847, "lon": -77.88505, "localidad": "Sabana", "sitio": "Sabana", "municipio": "Guapi", "depto": "Cauca", "total": 1629, "albimanus": 3, "neivai": 1626, "apicimacula": 0, "pct_alb": 0.2, "pct_nei": 99.8, "eventos": 21, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.615468, "lon": -77.74969, "localidad": "San José de Guare", "sitio": "SanJosedeGuare", "municipio": "Guapi", "depto": "Cauca", "total": 3165, "albimanus": 2231, "neivai": 931, "apicimacula": 3, "pct_alb": 70.5, "pct_nei": 29.4, "eventos": 22, "grupo": "Otras loc. (domina An. albimanus)", "css_var": "--c2", "es_chete": false}, {"lat": 2.558616, "lon": -77.865815, "localidad": "Sansón", "sitio": "Sanson", "municipio": "Guapi", "depto": "Cauca", "total": 5859, "albimanus": 1, "neivai": 5831, "apicimacula": 27, "pct_alb": 0.0, "pct_nei": 99.5, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.599734, "lon": -77.88444, "localidad": "Santa Rosa", "sitio": "SantaRosa1", "municipio": "Guapi", "depto": "Cauca", "total": 7415, "albimanus": 17, "neivai": 7365, "apicimacula": 33, "pct_alb": 0.2, "pct_nei": 99.3, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.593774, "lon": -77.888367, "localidad": "Santa Rosa", "sitio": "SantaRosa2", "municipio": "Guapi", "depto": "Cauca", "total": 1856, "albimanus": 10, "neivai": 1836, "apicimacula": 10, "pct_alb": 0.5, "pct_nei": 98.9, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.55189, "lon": -77.83282, "localidad": "Temuey", "sitio": "Temuey1", "municipio": "Guapi", "depto": "Cauca", "total": 527, "albimanus": 0, "neivai": 527, "apicimacula": 0, "pct_alb": 0.0, "pct_nei": 100.0, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.553429, "lon": -77.835088, "localidad": "Temuey", "sitio": "Temuey2", "municipio": "Guapi", "depto": "Cauca", "total": 2106, "albimanus": 2, "neivai": 2090, "apicimacula": 14, "pct_alb": 0.1, "pct_nei": 99.2, "eventos": 23, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.777421, "lon": -77.683833, "localidad": "Brazo Corto", "sitio": "BrazoC", "municipio": "Timbiquí", "depto": "Cauca", "total": 10955, "albimanus": 848, "neivai": 10103, "apicimacula": 4, "pct_alb": 7.7, "pct_nei": 92.2, "eventos": 19, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.777421, "lon": -77.683833, "localidad": "Brazo Corto", "sitio": "BrazoC_01", "municipio": "Timbiquí", "depto": "Cauca", "total": 81, "albimanus": 0, "neivai": 81, "apicimacula": 0, "pct_alb": 0.0, "pct_nei": 100.0, "eventos": 1, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.777421, "lon": -77.683833, "localidad": "Brazo Corto", "sitio": "BrazoC_02", "municipio": "Timbiquí", "depto": "Cauca", "total": 175, "albimanus": 8, "neivai": 167, "apicimacula": 0, "pct_alb": 4.6, "pct_nei": 95.4, "eventos": 1, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.872849, "lon": -77.633671, "localidad": "Calle del Pueblo", "sitio": "CPueblo1", "municipio": "Timbiquí", "depto": "Cauca", "total": 8567, "albimanus": 17, "neivai": 8549, "apicimacula": 1, "pct_alb": 0.2, "pct_nei": 99.8, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.758674, "lon": -77.663169, "localidad": "Calle del Pueblo", "sitio": "CPueblo2", "municipio": "Timbiquí", "depto": "Cauca", "total": 12467, "albimanus": 3, "neivai": 12460, "apicimacula": 4, "pct_alb": 0.0, "pct_nei": 99.9, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.659431, "lon": -77.623091, "localidad": "Cheté", "sitio": "Chete1", "municipio": "Timbiquí", "depto": "Cauca", "total": 6047, "albimanus": 5964, "neivai": 79, "apicimacula": 4, "pct_alb": 98.6, "pct_nei": 1.3, "eventos": 22, "grupo": "Cheté (An. albimanus)", "css_var": "--c3", "es_chete": true}, {"lat": 2.660282, "lon": -77.624947, "localidad": "Cheté", "sitio": "Chete2", "municipio": "Timbiquí", "depto": "Cauca", "total": 1371, "albimanus": 1323, "neivai": 47, "apicimacula": 1, "pct_alb": 96.5, "pct_nei": 3.4, "eventos": 22, "grupo": "Cheté (An. albimanus)", "css_var": "--c3", "es_chete": true}, {"lat": 2.63895, "lon": -77.592412, "localidad": "Coteje", "sitio": "Coteje1", "municipio": "Timbiquí", "depto": "Cauca", "total": 9985, "albimanus": 9970, "neivai": 6, "apicimacula": 9, "pct_alb": 99.8, "pct_nei": 0.1, "eventos": 20, "grupo": "Otras loc. (domina An. albimanus)", "css_var": "--c2", "es_chete": false}, {"lat": 2.63895, "lon": -77.592412, "localidad": "Coteje", "sitio": "Coteje1_01", "municipio": "Timbiquí", "depto": "Cauca", "total": 191, "albimanus": 191, "neivai": 0, "apicimacula": 0, "pct_alb": 100.0, "pct_nei": 0.0, "eventos": 1, "grupo": "Otras loc. (domina An. albimanus)", "css_var": "--c2", "es_chete": false}, {"lat": 2.63895, "lon": -77.592412, "localidad": "Coteje", "sitio": "Coteje1_02", "municipio": "Timbiquí", "depto": "Cauca", "total": 470, "albimanus": 466, "neivai": 1, "apicimacula": 3, "pct_alb": 99.1, "pct_nei": 0.2, "eventos": 1, "grupo": "Otras loc. (domina An. albimanus)", "css_var": "--c2", "es_chete": false}, {"lat": 2.640292, "lon": -77.590486, "localidad": "Coteje", "sitio": "Coteje2", "municipio": "Timbiquí", "depto": "Cauca", "total": 1590, "albimanus": 1581, "neivai": 9, "apicimacula": 0, "pct_alb": 99.4, "pct_nei": 0.6, "eventos": 22, "grupo": "Otras loc. (domina An. albimanus)", "css_var": "--c2", "es_chete": false}, {"lat": 2.701077, "lon": -77.659832, "localidad": "El Charco", "sitio": "Charco", "municipio": "Timbiquí", "depto": "Cauca", "total": 2849, "albimanus": 1731, "neivai": 1115, "apicimacula": 3, "pct_alb": 60.8, "pct_nei": 39.1, "eventos": 18, "grupo": "Otras loc. (domina An. albimanus)", "css_var": "--c2", "es_chete": false}, {"lat": 2.701077, "lon": -77.659832, "localidad": "El Charco", "sitio": "Charco_01", "municipio": "Timbiquí", "depto": "Cauca", "total": 126, "albimanus": 54, "neivai": 72, "apicimacula": 0, "pct_alb": 42.9, "pct_nei": 57.1, "eventos": 1, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.701077, "lon": -77.659832, "localidad": "El Charco", "sitio": "Charco_02", "municipio": "Timbiquí", "depto": "Cauca", "total": 364, "albimanus": 77, "neivai": 286, "apicimacula": 1, "pct_alb": 21.2, "pct_nei": 78.6, "eventos": 1, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.836173, "lon": -77.641485, "localidad": "Mataco", "sitio": "Mataco", "municipio": "Timbiquí", "depto": "Cauca", "total": 12374, "albimanus": 375, "neivai": 11990, "apicimacula": 9, "pct_alb": 3.0, "pct_nei": 96.9, "eventos": 20, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.713274, "lon": -77.66848, "localidad": "Mataco", "sitio": "Mataco_01", "municipio": "Timbiquí", "depto": "Cauca", "total": 661, "albimanus": 7, "neivai": 654, "apicimacula": 0, "pct_alb": 1.1, "pct_nei": 98.9, "eventos": 1, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.713274, "lon": -77.66848, "localidad": "Mataco", "sitio": "Mataco_02", "municipio": "Timbiquí", "depto": "Cauca", "total": 1040, "albimanus": 33, "neivai": 1005, "apicimacula": 2, "pct_alb": 3.2, "pct_nei": 96.6, "eventos": 1, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.866411, "lon": -77.623386, "localidad": "Nueva Esperanza", "sitio": "Esperanza", "municipio": "Timbiquí", "depto": "Cauca", "total": 6802, "albimanus": 57, "neivai": 6745, "apicimacula": 0, "pct_alb": 0.8, "pct_nei": 99.2, "eventos": 20, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.866411, "lon": -77.623386, "localidad": "Nueva Esperanza", "sitio": "Esperanza_01", "municipio": "Timbiquí", "depto": "Cauca", "total": 83, "albimanus": 1, "neivai": 82, "apicimacula": 0, "pct_alb": 1.2, "pct_nei": 98.8, "eventos": 1, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.866411, "lon": -77.623386, "localidad": "Nueva Esperanza", "sitio": "Esperanza_02", "municipio": "Timbiquí", "depto": "Cauca", "total": 535, "albimanus": 12, "neivai": 523, "apicimacula": 0, "pct_alb": 2.2, "pct_nei": 97.8, "eventos": 1, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.883271, "lon": -77.634029, "localidad": "Puerto Saija", "sitio": "Saija1", "municipio": "Timbiquí", "depto": "Cauca", "total": 6270, "albimanus": 24, "neivai": 6246, "apicimacula": 0, "pct_alb": 0.4, "pct_nei": 99.6, "eventos": 20, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.87585, "lon": -77.629373, "localidad": "Puerto Saija", "sitio": "Saija2", "municipio": "Timbiquí", "depto": "Cauca", "total": 3726, "albimanus": 12, "neivai": 3714, "apicimacula": 0, "pct_alb": 0.3, "pct_nei": 99.7, "eventos": 20, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.880863, "lon": -77.631669, "localidad": "Puerto Saija", "sitio": "Saija3", "municipio": "Timbiquí", "depto": "Cauca", "total": 5283, "albimanus": 19, "neivai": 5264, "apicimacula": 0, "pct_alb": 0.4, "pct_nei": 99.6, "eventos": 20, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.883271, "lon": -77.634029, "localidad": "Puerto Saija", "sitio": "Saija_1", "municipio": "Timbiquí", "depto": "Cauca", "total": 595, "albimanus": 0, "neivai": 595, "apicimacula": 0, "pct_alb": 0.0, "pct_nei": 100.0, "eventos": 2, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.87585, "lon": -77.629373, "localidad": "Puerto Saija", "sitio": "Saija_2", "municipio": "Timbiquí", "depto": "Cauca", "total": 304, "albimanus": 3, "neivai": 301, "apicimacula": 0, "pct_alb": 1.0, "pct_nei": 99.0, "eventos": 2, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.880863, "lon": -77.631669, "localidad": "Puerto Saija", "sitio": "Saija_3", "municipio": "Timbiquí", "depto": "Cauca", "total": 737, "albimanus": 23, "neivai": 714, "apicimacula": 0, "pct_alb": 3.1, "pct_nei": 96.9, "eventos": 2, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.729332, "lon": -77.672493, "localidad": "San Miguel del Río", "sitio": "SMiguel1", "municipio": "Timbiquí", "depto": "Cauca", "total": 9324, "albimanus": 307, "neivai": 9004, "apicimacula": 13, "pct_alb": 3.3, "pct_nei": 96.6, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.73597, "lon": -77.676548, "localidad": "San Miguel del Río", "sitio": "SMiguel2", "municipio": "Timbiquí", "depto": "Cauca", "total": 4985, "albimanus": 375, "neivai": 4607, "apicimacula": 3, "pct_alb": 7.5, "pct_nei": 92.4, "eventos": 22, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.67032, "lon": -77.64286, "localidad": "Velásquez", "sitio": "Velasquez", "municipio": "Timbiquí", "depto": "Cauca", "total": 2517, "albimanus": 680, "neivai": 1809, "apicimacula": 28, "pct_alb": 27.0, "pct_nei": 71.9, "eventos": 20, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.67032, "lon": -77.64286, "localidad": "Velásquez", "sitio": "Velasquez_01", "municipio": "Timbiquí", "depto": "Cauca", "total": 36, "albimanus": 35, "neivai": 1, "apicimacula": 0, "pct_alb": 97.2, "pct_nei": 2.8, "eventos": 1, "grupo": "Otras loc. (domina An. albimanus)", "css_var": "--c2", "es_chete": false}, {"lat": 2.67032, "lon": -77.64286, "localidad": "Velásquez", "sitio": "Velasquez_02", "municipio": "Timbiquí", "depto": "Cauca", "total": 265, "albimanus": 16, "neivai": 249, "apicimacula": 0, "pct_alb": 6.0, "pct_nei": 94.0, "eventos": 1, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.60389, "lon": -77.92985, "localidad": "Santa Bárbara, Bellavista", "sitio": "Bellavista", "municipio": "Santa Bárbara", "depto": "Nariño", "total": 8191, "albimanus": 369, "neivai": 7811, "apicimacula": 11, "pct_alb": 4.5, "pct_nei": 95.4, "eventos": 21, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.58304, "lon": -77.93998, "localidad": "Santa Bárbara, El Firme", "sitio": "ElFirme", "municipio": "Santa Bárbara", "depto": "Nariño", "total": 11382, "albimanus": 358, "neivai": 11005, "apicimacula": 19, "pct_alb": 3.1, "pct_nei": 96.7, "eventos": 23, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.549764, "lon": -77.942977, "localidad": "Santa Bárbara, Las Peñas", "sitio": "LasPeñas", "municipio": "Santa Bárbara", "depto": "Nariño", "total": 388, "albimanus": 90, "neivai": 252, "apicimacula": 46, "pct_alb": 23.2, "pct_nei": 64.9, "eventos": 12, "grupo": "Otras loc. (domina An. neivai)", "css_var": "--c1", "es_chete": false}, {"lat": 2.555017, "lon": -77.956656, "localidad": "Santa Bárbara, Micaelita", "sitio": "Micaelita", "municipio": "Santa Bárbara", "depto": "Nariño", "total": 1907, "albimanus": 1505, "neivai": 378, "apicimacula": 24, "pct_alb": 78.9, "pct_nei": 19.8, "eventos": 2, "grupo": "Otras loc. (domina An. albimanus)", "css_var": "--c2", "es_chete": false}];
+  puntos.sort((a, b) => (a.es_chete ? 1 : 0) - (b.es_chete ? 1 : 0));
+
+  const markers = [];
+  function renderMarkers() {
+    markers.forEach(m => map.removeLayer(m));
+    markers.length = 0;
+    const strokeCol = cssVar('--text');
+    puntos.forEach(p => {
+      const radio = Math.max(6, Math.min(24, Math.sqrt(p.total) * 0.20));
+      const marker = L.circleMarker([p.lat, p.lon], {
+        radius: p.es_chete ? Math.max(radio, 11) : radio,
+        fillColor: cssVar(p.css_var),
+        color: strokeCol,
+        weight: p.es_chete ? 2.4 : 1.1,
+        opacity: 1,
+        fillOpacity: 0.85
+      }).addTo(map);
+
+      const tooltipHtml = `
+        <b>${p.localidad}</b> (${p.sitio})<br>
+        ${p.municipio}, ${p.depto}<br>
+        <b>Total:</b> ${p.total.toLocaleString('es-CO')} mosquitos (${p.eventos} eventos)<br>
+        <i>An. albimanus:</i> ${p.albimanus.toLocaleString('es-CO')} (${p.pct_alb}%)<br>
+        <i>An. neivai:</i> ${p.neivai.toLocaleString('es-CO')} (${p.pct_nei}%)<br>
+        <small>Coord: ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</small>
+      `;
+      marker.bindTooltip(tooltipHtml, { sticky: true });
+      marker.bindPopup(tooltipHtml);
+      markers.push(marker);
+    });
+  }
+  renderMarkers();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderMarkers);
+
+  const legend = L.control({ position: 'bottomright' });
+  legend.onAdd = function() {
+    const div = L.DomUtil.create('div', 'legend');
+    div.innerHTML = `
+      <b>Especie Dominante</b><br>
+      <span class="legend-dot" style="background:var(--c1)"></span>Otras loc. (domina <i>An. neivai</i>)<br>
+      <span class="legend-sq" style="background:var(--c2)"></span>Otras loc. (domina <i>An. albimanus</i>)<br>
+      <span class="legend-dia" style="background:var(--c3)"></span><b>Cheté</b> (<i>An. albimanus</i>)<br>
+      <small>Tamaño proporcional al total capturado</small>
+    `;
+    return div;
+  };
+  legend.addTo(map);
+</script>
+</body>
+</html>
